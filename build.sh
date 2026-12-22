@@ -19,9 +19,18 @@ for i in $OTB_CONFIG_FILES; do
 	fi
 done
 
-# Fetch last overthebox-feeds
+# Fetch last overthebox-feeds.
+# branch=. follows this checkout's branch name. A feature branch has no
+# matching branch in the feed, so use release/v1.1 instead.
 git submodule sync
-git submodule update --init --recursive --remote feeds/overthebox
+git submodule update --init feeds/overthebox
+git -C feeds/overthebox fetch origin
+feed_branch=$(git rev-parse --abbrev-ref HEAD)
+if ! git -C feeds/overthebox rev-parse --verify --quiet "refs/remotes/origin/$feed_branch" >/dev/null; then
+	feed_branch=release/v1.1
+fi
+echo "Using overthebox feed branch $feed_branch"
+git -c submodule.feeds/overthebox.branch="$feed_branch" submodule update --init --recursive --remote feeds/overthebox
 
 printf "submodule status :\n%s\n" "$(git submodule status)"
 
