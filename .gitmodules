@@ -1,7 +1,7 @@
 [submodule "openwrt"]
 	path = openwrt
 	url = https://github.com/ovh/overthebox-lede
-	branch = otb-mptcp-24.10.0-rc7
+	branch = otb-mptcp-24.10.2
 [submodule "feeds/packages"]
 	path = feeds/packages
 	url = https://github.com/gdepeyrot/packages
