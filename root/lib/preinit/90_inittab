@@ -4,6 +4,9 @@
 
 do_inittab() {
 	grep -sq V2B /sys/devices/virtual/dmi/id/product_version || return
+	# The kernel console from the boot command line is already attached.
+	# Quiet it before swconfig-v2b logs into the switch on ttyS0.
+	echo 1 > /proc/sys/kernel/printk
 	grep -sv ttyS0 /etc/inittab > /inittab || true
 	cmp -s /etc/inittab /inittab && return
 	[ -s /inittab ] && mv -f /inittab /etc/inittab

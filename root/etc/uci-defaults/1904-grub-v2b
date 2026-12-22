@@ -1,0 +1,18 @@
+#!/bin/sh
+# vim: set noexpandtab tabstop=4 shiftwidth=4 softtabstop=4 :
+
+case "$(cat /tmp/sysinfo/board_name)" in
+	*overthebox-v2b) ;;
+	*) return 0
+esac 2>/dev/null
+
+# ttyS0 is the TG-NET switch console. Drop the serial menu and the kernel
+# console from an image that was built before CONFIG_GRUB_SERIAL was honored.
+grub=/boot/grub/grub.cfg
+[ -f "$grub" ] || return 0
+
+sed -i \
+	-e '/^serial --unit=/d' \
+	-e 's/ console=ttyS0[^ ]*//g' \
+	-e '/^terminal_/s/ serial//g' \
+	"$grub"

@@ -34,6 +34,13 @@ git -c submodule.feeds/overthebox.branch="$feed_branch" submodule update --init 
 
 printf "submodule status :\n%s\n" "$(git submodule status)"
 
+# OpenWrt 24.10 always adds a ttyS0 console. This image sets
+# CONFIG_GRUB_SERIAL empty so that port stays available to the V2B switch.
+grub_makefile=openwrt/target/linux/x86/image/Makefile
+if grep -q 'CONFIG_TARGET_SERIAL' "$grub_makefile"; then
+	patch -p1 -d openwrt < patches/x86-grub-honor-CONFIG_GRUB_SERIAL.patch
+fi
+
 # CONFIG_VERSION parameters
 OTB_VERSION_SYSTEM=${OTB_VERSION_SYSTEM:=$(git describe --tag --always)}
 OTB_VERSION_FEEDS=${OTB_VERSION_FEEDS:=$(git -C feeds/overthebox describe --tag --always)}
